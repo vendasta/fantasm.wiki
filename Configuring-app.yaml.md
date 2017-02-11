@@ -1,5 +1,3 @@
-## Configuring app.yaml
-
 In order to use Fantasm, you must provide a mapping to it in your app.yaml. In the appropriate place (likely at the top of your handlers section), add the following lines:
 
 - url: /fantasm/.* script: fantasm/main.py login: admin
