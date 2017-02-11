@@ -1,12 +1,10 @@
-## FSM Action Interfaces
-
 There are four possible code entry points where Fantasm will call your code: state entry, state action, state exit, and transition action. Only state action is required and a return value is only expected from a non-final state action.
 
 The interface for each of these entry points is as follows:
 
-``` class MyClass(object):
+`class MyClass(object):`
 
-def execute(self, context, obj): # your code # return a string event value if this is an action for a non-final state ```
+`def execute(self, context, obj): # your code # return a string event value if this is an action for a non-final state`
 
 context
 
@@ -38,11 +36,11 @@ obj['my_temp_results'] = my_large_dataset
 
 If your state is demarcated as a continuation, in addition to your execute() method, you are also required to implement a continuation() method.
 
-``` class MyContinutationStateAction(object):
+`class MyContinutationStateAction(object):`
 
-def continuation(self, context, obj, token=None): # using the optional token, you are responsible to return the next token # returning None means the continuation is complete
+`def continuation(self, context, obj, token=None): # using the optional token, you are responsible to return the next token # returning None means the continuation is complete`
 
-def execute(self, context, obj): # your action code ```
+`def execute(self, context, obj): # your action code`
 
 The event cycle is slightly modified for a continuation state:
 
@@ -52,15 +50,15 @@ For each continuation token returned, a replica machine is forked and a task is 
 
 A very typical use case is to build a continuation that iterates over the results of a datastore query. Fantasm provides a helper class to bundle some of the boilerplate for you, with a slightly altered continuation interface.
 
-``` from fantasm.action import DatastoreContinuationFSMAction
+`from fantasm.action import DatastoreContinuationFSMAction`
 
-class MyDatastoreContinuationStateAction(DatastoreContinuationFSMAction):
+`class MyDatastoreContinuationStateAction(DatastoreContinuationFSMAction):`
 
-def getQuery(self, context, obj): # return a datastore query object return Subscribers.all().filter('new =', True)
+`def getQuery(self, context, obj): # return a datastore query object return Subscribers.all().filter('new =', True)`
 
-def getBatchSize(self, context, obj): # return an integer specifying how many results should be fetched per machine replica return 1 # a new machine for each query result
+`def getBatchSize(self, context, obj): # return an integer specifying how many results should be fetched per machine replica return 1 # a new machine for each query result`
 
-def execute(self, context, obj): # the fetched results will be on obj['results'] (obj['result'] contains the single/first value) # NOTE: because of the manner in which datastore queries operate, obj['results'] and obj['result'] # may be empty; your code needs to consider this case. subscriber = obj['result'] if subscriber: # the datastore query may return no results subscriber.send_email() ```
+`def execute(self, context, obj): # the fetched results will be on obj['results'] (obj['result'] contains the single/first value) # NOTE: because of the manner in which datastore queries operate, obj['results'] and obj['result'] # may be empty; your code needs to consider this case. subscriber = obj['result'] if subscriber: # the datastore query may return no results subscriber.send_email()`
 
 ## Notes on using NDB
 
@@ -68,18 +66,18 @@ Fantasm provides a specialized helper class to allow the use of NDB queries in c
 
 Additionally, because NDB specifies keys_only queries differently, you can also override getKeysOnly() to specify the appropriate value; the default is False. NDB uses a default RPC timeout of 5 seconds when performing querying; you can override this by overriding the method getDeadline().
 
-``` from fantasm.action import NDBDatastoreContinuationFSMAction
+`from fantasm.action import NDBDatastoreContinuationFSMAction`
 
-class MyDatastoreContinuationStateAction(NDBDatastoreContinuationFSMAction):
+`class MyDatastoreContinuationStateAction(NDBDatastoreContinuationFSMAction):`
 
-def getQuery(self, context, obj): # return an NDB query object return NDBSubscribers.query(NDBSubscribers.new == True)
+`def getQuery(self, context, obj): # return an NDB query object return NDBSubscribers.query(NDBSubscribers.new == True)`
 
-def getKeysOnly(self, context, obj): return False
+`def getKeysOnly(self, context, obj): return False`
 
-def getDeadline(self, context, obj): return 10
+`def getDeadline(self, context, obj): return 10`
 
-def getBatchSize(self, context, obj): # return an integer specifying how many results should be fetched per machine replica return 1 # a new machine for each query result
+`def getBatchSize(self, context, obj): # return an integer specifying how many results should be fetched per machine replica return 1 # a new machine for each query result`
 
-def execute(self, context, obj): # the fetched results will be on obj['results'] (obj['result'] contains the single/first value) # NOTE: because of the manner in which datastore queries operate, obj['results'] and obj['result'] # may be empty; your code needs to consider this case. subscriber = obj['result'] if subscriber: # the datastore query may return no results subscriber.send_email() ```
+`def execute(self, context, obj): # the fetched results will be on obj['results'] (obj['result'] contains the single/first value) # NOTE: because of the manner in which datastore queries operate, obj['results'] and obj['result'] # may be empty; your code needs to consider this case. subscriber = obj['result'] if subscriber: # the datastore query may return no results subscriber.send_email()`
 
 The finite state implementation used by Fantasm is inspired by J. van Gurp, J. Bosch, "On the Implementation of Finite State Machines", in Proceedings of the 3rd Annual IASTED International Conference Software Engineering and Applications, IASTED/Acta Press, Anaheim, CA, pp. 172-178, 1999. (http://www.jillesvangurp.com/static/fsm-sea99.pdf)
