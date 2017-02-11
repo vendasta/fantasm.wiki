@@ -1,5 +1,3 @@
-# Machine Entry Points
-
 To kick off a machine, you simply have to hit a url. E.g., if you have a machine called EmailBatch defined in your fsm.yaml, you can start the machine simply by hitting the url:
 
 http://www.yourdomain.com/fantasm/fsm/EmailBatch/
