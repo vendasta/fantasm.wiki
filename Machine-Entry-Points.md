@@ -10,9 +10,9 @@ http://www.yourdomain.com/fantasm/fsm/EmailBatch/?since=2010-08-10&new-users=Tru
 
 The parameters are available immediately on your initial state:
 
-``` class MyInitialStateAction(object):
+`class MyInitialStateAction(object):`
 
-def execute(self, context, obj): sinceStr = context['since'] newUsers = bool(context['new-users']) # ... ```
+`def execute(self, context, obj): sinceStr = context['since'] newUsers = bool(context['new-users']) # ...`
 
 GET vs. POST
 
