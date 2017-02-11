@@ -1,5 +1,3 @@
-## Advanced Concepts
-
 The advanced concepts implemented by Fantasm are based on the Brett Slatkin talk from Google I/O 2010, Building high-throughput data pipelines with Google App Engine.
 
 ## Continuation
@@ -10,7 +8,7 @@ In the App Engine world, this corresponds to kicking off a new named task for ea
 
 In Fantasm, a state can be demarcated as a continuation.
 
-states: - name: MyFanOut action: MyFanOutActionClass # will have a continuation method continuation: True ...
+`states: - name: MyFanOut action: MyFanOutActionClass # will have a continuation method continuation: True ...`
 
 This means that when this state is reached, the machine may spawn copies of itself with each copy operating over a portion of the dataset. Fantasm hides much of the complexity of this operation, requiring you only to write a method that returns the next continuation token (e.g., a datastore cursor). See FSM Actions - Continuation Interface for the specific interface details.
 
@@ -22,13 +20,13 @@ This is a very powerful technique, yet it is tricky to implement.
 
 In Fantasm, a state can have an fan_in attribute. It is an integer representing how often a boxcar will ship (in seconds).
 
-states: - name: MyFanIn action: MyFanInActionClass fan_in: 15
+`states: - name: MyFanIn action: MyFanInActionClass fan_in: 15`
 
 The interface for a fan-in action is exactly the same, except instead of operating over a single context, you will receive a list of contexts, one for each machine being fanned in.
 
-``` class MyFanInActionClass(object):
+`class MyFanInActionClass(object):`
 
-def execute(self, contexts, obj): # contexts is a list of dictionaries, one for each machine being fanned in ```
+`    def execute(self, contexts, obj): # contexts is a list of dictionaries, one for each machine being fanned in`
 
 Note that in this action method, you are "joining" the forks back together. If you return an event (i.e., if this is a non-final state), only one of the machines will continue forward. TODO - which context is carried forward?
 
@@ -42,23 +40,22 @@ Normally, all equivalent states of a given machine instance are grouped together
 
 For example, imagine you have a machine like the following:
 
-``` states: - name: SpecifyGroup action: SpecifyGroup transitions: - event: next - to: ComputeGroupValue
+`states: - name: SpecifyGroup action: SpecifyGroup transitions: - event: next - to: ComputeGroupValue`
 
-- name: ComputeGroupValue
-   action: ComputeGroupValue
-   fan_in: 15
-   fan_in_group: report_date
-```
+`- name: ComputeGroupValue`
+   `action: ComputeGroupValue`
+   `fan_in: 15`
+   `fan_in_group: report_date`
 
 combined with the following code:
 
-``` class SpecifyGroup(object):
+`class SpecifyGroup(object):`
 
-def execute(self, context, obj): context['report_date'] = 'some computation to select date here' return 'next'
+`    def execute(self, context, obj): context['report_date'] = 'some computation to select date here' return 'next'`
 
-class ComputeGroupValue(object):
+`class ComputeGroupValue(object):`
 
-def execute(self, contexts, obj): # here, all the contexts will have the same 'report_date' value ```
+`    def execute(self, contexts, obj): # here, all the contexts will have the same 'report_date' value`
 
 Note that if, for whatever reason, SpecifyGroup does not place a report_date on the context, those machine instances without report_date on their context will be grouped together and fanned in and passed to ComputeGroupValue.
 
@@ -68,8 +65,8 @@ A given machine can spawn a set of new machines - that is, not replicas like a c
 
 On the context object, there is a method called spawn:
 
-``` context.spawn(machineName, contexts, countdown=0, method='POST')
+`context.spawn(machineName, contexts, countdown=0, method='POST')`
 
-machineName - the name of the machine to spawn (string) contexts - a list of context dictionaries to create the new machine with, one for each desired machine countdown - the number of seconds to wait before spawning the machines method - the method (i.e., GET or POST) to initialize the machine with. This method is used to execute all queued tasks for that machine and any replicas it creates (via continuation). ```
+machineName - the name of the machine to spawn (string) contexts - a list of context dictionaries to create the new machine with, one for each desired machine countdown - the number of seconds to wait before spawning the machines method - the method (i.e., GET or POST) to initialize the machine with. This method is used to execute all queued tasks for that machine and any replicas it creates (via continuation). 
 
 Calling this method will queue a task for each requested machine (using the batch Queue.add() method).
