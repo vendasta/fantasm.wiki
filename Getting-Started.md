@@ -1,5 +1,3 @@
-## Getting Started
-
 1. Checkout the Fantasm source.
 1. Place the fantasm package in your Python path (found in the src directory).
 1. Write an fsm.yaml file for your desired machine. See YamlDescription for details.
