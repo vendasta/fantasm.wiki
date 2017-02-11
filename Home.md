@@ -8,4 +8,4 @@ In more advanced implementations, you can configure your machine to "fan-out," t
 
 Fantasm is designed to allow developers to take advantage of the scale-out aspects of App Engine and the high resiliency of the taskqueue API without needing much thought about the boilerplate code to make this happen.
 
-Visit GettingStarted to get started immediately.
+Visit [Getting Started](https://github.com/vendasta/fantasm/wiki/Getting-Started) to get started immediately.
